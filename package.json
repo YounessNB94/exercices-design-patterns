@@ -1,0 +1,7 @@
+{
+  "name": "exercices-design-patterns",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node demonstration.ts" },
+  "engines": { "node": ">=24" }
+}
