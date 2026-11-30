@@ -1,4 +1,34 @@
-import assert from "node:assert/strict";
+const assert = {
+  equal(actual: unknown, expected: unknown): void {
+    if (actual !== expected) {
+      throw new Error(`Expected ${String(expected)}, received ${String(actual)}`);
+    }
+  },
+  deepEqual(actual: unknown, expected: unknown): void {
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+      throw new Error("Values are not deeply equal");
+    }
+  },
+  match(actual: string, expression: RegExp): void {
+    if (!expression.test(actual)) {
+      throw new Error(`Value does not match ${expression}`);
+    }
+  },
+  ok(value: unknown): void {
+    if (!value) throw new Error("Expected a truthy value");
+  },
+  async rejects(action: Promise<unknown>, expression?: RegExp): Promise<void> {
+    try {
+      await action;
+    } catch (error) {
+      if (expression && !expression.test(error instanceof Error ? error.message : String(error))) {
+        throw new Error(`Error does not match ${expression}`);
+      }
+      return;
+    }
+    throw new Error("Expected the promise to reject");
+  },
+};
 import { registerUser } from "./domaine/utilisateur.ts";
 import { BoiteMailMemoire } from "./infrastructure/bienvenue.ts";
 import {
@@ -59,7 +89,9 @@ assert.equal(requete.headers.get("content-type"), "application/json");
 assert.deepEqual(await requete.json(), { id: user.id });
 
 const repository = creerRepository({ env: "test" });
-assert.ok(repository instanceof MemoryUserRepository);
+if (!(repository instanceof MemoryUserRepository)) {
+  throw new Error("Expected a memory user repository");
+}
 const mailer = new BoiteMailMemoire();
 await registerUser({ ...user, name: " Youness " }, { repository, mailer });
 assert.deepEqual(repository.lire(user.id), user);
